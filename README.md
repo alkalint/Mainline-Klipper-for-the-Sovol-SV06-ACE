@@ -74,8 +74,9 @@ make -j3 # use 3/4 cores to compile
 4. Configuring Katapult for the mainboard MCU is similar:
 	1. Run `make menuconfig` and select the following options.
  
-<img width="958" height="341" alt="image" src="https://github.com/user-attachments/assets/c6b81919-8ccf-41da-9a90-9580a20264db" />
+<img width="927" height="326" alt="image" src="https://github.com/user-attachments/assets/bc7dc128-3f17-4e01-bf48-586802ee6c15" />
 
+		1. Note that we are turning off the fan pins `PBO` and `PB7` in order to ensure that the fan doesn't roar on boot or if Klipper is broken. We will turn off the fans in a similar fashion when compiling Klipper.
    3. Move the binary: `mv ~/katapult/out/katapult.bin ~/katapult/binaries/katapult_toolhead_mcu.bin`
 <!-- <img width="490" height="494" alt="image" src="https://github.com/user-attachments/assets/8c96a182-a69c-4bd3-a389-1ce31dc1813f" /> -->
 
@@ -120,9 +121,11 @@ This step is difficult and is the riskiest part of the procedure. It may be comp
 2. Like before, keep the ST-Link connected via USB.
 3. Connect the pins on the ST-Link to the pins on the toolhead MCU. 
 <img width="756" height="1008" alt="IMG_57114" src="https://github.com/user-attachments/assets/3c8bf3c9-689e-418f-9f5e-83205eeda592" />   
+
 4. Try to flash the MCU. (__This is difficult and I haven't found a better way to do this yet__).   
 	1. The toolhead MCU (I think) doesn't respond to the SWD interface and needs to be reset manually. To achieve this, the NRST pin (shown below) must be grounded (connected to the GND pin).  
 <img width="426" height="346" alt="image" src="https://github.com/user-attachments/assets/60e1b20e-7de6-4b75-81c2-fe861b51f50b" />  
+
 	2. Unfortunately, the NRST pin(which needs to be grounded) is right next to the VDD pin and (to my knowledge) is not connected to any other components on the board, meaning that physically touching the NRST risks shorting the MCU as well as the ST-Link. This will temporarily reset both components, meaning the ST-Link will have to be re-plugged in. Testing if the ST-Link is shorted or not can be found by running `st-info --connect-under-reset --probe` and seeing if anything is detected. 
     3. My eventual solution was to take a very thin acupuncture/nozzle cleaning wire with one end connected to the GND pin and *carefully* try to ground the NRST pin without shorting the VSSA pin to ground.   
 __*this had a success rate of 25% for me*__
@@ -148,14 +151,17 @@ sudo systemctl stop klipper-mcu
 2. For the mainboard MCU:  
    1. Enter the Klipper directory (`cd ~/klipper`) and run `make menuconfig` to configure Klipper.
    2. Configure the settings like so: 
-<img width="1109" height="624" alt="image" src="https://github.com/user-attachments/assets/2993ad8d-8651-4837-bf3d-53227a322046" />  
-	3. To compile Klipper, run `make clean` and `make -j3` again.   
-	4. To flash Klipper to the MCU, run: 
+<img width="1109" height="624" alt="image" src="https://github.com/user-attachments/assets/2993ad8d-8651-4837-bf3d-53227a322046" />
+
+	4. To compile Klipper, run `make clean` and `make -j3` again.   
+	5. To flash Klipper to the MCU, run: 
 	```
 	python3 ~/katapult/scripts/flashtool.py -d /dev/ttyS1 -f ~/klipper/out/klipper.bin
 	```
-3. For the toolhead MCU, repeat the mainboard MCU Klipper structions up to (iii) but with the following settings after `make meuconfig`. 
-<img width="1111" height="629" alt="image" src="https://github.com/user-attachments/assets/baa21e48-8f32-4309-a802-af269fa399af" />
+3. For the toolhead MCU, repeat the mainboard MCU Klipper structions up to (iii) but with the following settings after `make menuconfig`. 
+<img width="1128" height="340" alt="image" src="https://github.com/user-attachments/assets/367fbd48-bd7a-44bd-8301-47a591e2c872" />
+
+
 	1. Find the exact name of your toolhead MCU serial by running `ls /dev/serial/by-id/*`. This should return something like this, with a long name:
 ```
 sovol@sovol/katapult:~$ ls /dev/serial/by-id/*
