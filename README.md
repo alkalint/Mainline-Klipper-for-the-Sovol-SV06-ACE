@@ -56,22 +56,27 @@ cd ~ && ./kiauh/kiauh.sh
 
 ## Step 2: Configuring Katapult
 The [Katapult](https://github.com/Arksine/katapult) bootloader allows for repeated Klipper flashing via the `/dev/ttyS1` and `/dev/serial/by-id/` interfaces, making Klipper easier to update. It's open source as well!
-1. To install Katapult, run: `git clone https://github.com/Arksine/katapult.git `
+1. To install Katapult, run: `git clone https://github.com/Arksine/katapult.git`
 2. Enter the Katapult folder and make a new directory called `binaries` with `cd katapult && mkdir binaries`.     
 3. For the mainboard MCU: 
    1. To configure Katapult, run `make menuconfig` and select the following options on the pop-up screen with the arrow keys:
 <img width="1166" height="648" alt="image" src="https://github.com/user-attachments/assets/5b92b5ca-53d8-48a2-bc9e-a1648659698a" />
+
 	2. To compile Katapult, run:
+ 
 ```
 make clean
 make -j3 # use 3/4 cores to compile
 ```
+
  3. This will generate a binary located at `~/katapult/out/katapult.bin`.
  4. Move and rename this binary: `mv ~/katapult/out/katapult.bin ~/katapult/binaries/katapult_mcu.bin`
 4. Configuring Katapult for the mainboard MCU is similar:
-	1. Run `make menuconfig` and select the following options. 
-<img width="1172" height="630" alt="image" src="https://github.com/user-attachments/assets/8fd7ecbf-45fc-480d-ac91-9831305e350b" />
-   2. Move the binary: `mv ~/katapult/out/katapult.bin ~/katapult/binaries/katapult_toolhead_mcu.bin`
+	1. Run `make menuconfig` and select the following options.
+ 
+<img width="958" height="341" alt="image" src="https://github.com/user-attachments/assets/c6b81919-8ccf-41da-9a90-9580a20264db" />
+
+   3. Move the binary: `mv ~/katapult/out/katapult.bin ~/katapult/binaries/katapult_toolhead_mcu.bin`
 <!-- <img width="490" height="494" alt="image" src="https://github.com/user-attachments/assets/8c96a182-a69c-4bd3-a389-1ce31dc1813f" /> -->
 
 ## Step 3: Flashing Katapult to the mainboard MCU (easy) 
@@ -80,9 +85,11 @@ make -j3 # use 3/4 cores to compile
 ```
 sudo apt install st-tools
 ```
-3. The ST-Link should have at least four output pins for this section, named "GND", "SWDIO", "SWDCLK", and "3.3V". Match each pin on the ST-Link to the labeled pin on the motherboard, labelled below. 
+3. The ST-Link should have at least four output pins for this section, named "GND", "SWDIO", "SWDCLK", and "3.3V". Match each pin on the ST-Link to the labeled pin on the motherboard, labelled below.
+   
 <img width="730" height="521" alt="image1778227883579(1)" src="https://github.com/user-attachments/assets/2b3fa8dd-1be5-4453-9025-b99b6f92b869" />
-4. Plug in the USB side of the ST-Link into the USB port on the Ace. 
+
+5. Plug in the USB side of the ST-Link into the USB port on the Ace. 
     1. After plugging in the ST-Link, you can check the MCU is connected by running `st-info --probe`. This should return something like this.   
 ```
 sovol@sovol:~/katapult$ st-info --probe
